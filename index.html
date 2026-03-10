@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Match Pro</title>
+    <style>
+        body { 
+            background: #1a1a2e; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            font-family: sans-serif; 
+            margin: 0;
+            padding: 20px;
+        }
+        h1 { color: #e94560; margin: 10px; }
+        
+        #stats { font-size: 18px; margin-bottom: 10px; }
+
+        #game-grid { 
+            display: grid; 
+            grid-template-columns: repeat(4, 100px); 
+            gap: 10px; 
+            justify-content: center;
+        }
+
+        .card { 
+            width: 100px; 
+            height: 100px; 
+            background: #0f3460; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-size: 40px; 
+            cursor: pointer; 
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        .card.open { background: #ecf0f1; color: #2c3e50; }
+        .card.matched { background: #27ae60; }
+
+        /* Mobil qurilmalar uchun moslashuv */
+        @media (max-width: 450px) {
+            #game-grid { grid-template-columns: repeat(4, 75px); gap: 6px; }
+            .card { width: 75px; height: 75px; font-size: 30px; }
+        }
+
+        #overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.95); z-index: 9999; 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+        }
+        .btn { padding: 20px 40px; background: #e94560; color: white; border: none; border-radius: 5px; font-size: 20px; cursor: pointer; margin: 10px; }
+    </style>
+</head>
+<body>
+
+    <h1>MIND MATCH</h1>
+    <div id="stats">Xatolar: <span id="err-num">0</span>/3</div>
+    <div id="game-grid"></div>
+
+    <div id="overlay">
+        <h2 id="msg-text">O'yinni boshlashga tayyormisiz?</h2>
+        <button id="ok-btn" class="btn" onclick="openAd()">OK</button>
+        <button id="start-btn" class="btn" style="display:none;" onclick="startLevel()">O'YINGA TAYYORMAN</button>
+    </div>
+
+    <script>
+        const MY_AD_LINK = "https://www.effectivegatecpm.com/p8ecg7x887?key=8ccaf4959afd5a0ad454c6ef3f251824";
+        const icons = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍍', '🥝', '🥑', '🍋', '🍐', '🌽', '🥕', '🥔', '🥜', '🌰'];
+        let cardCount = 8, errors = 0, flipped = [];
+
+        function openAd() {
+            window.open(MY_AD_LINK, "_blank");
+            document.getElementById('ok-btn').style.display = 'none';
+            document.getElementById('start-btn').style.display = 'block';
+            document.getElementById('msg-text').innerText = "Reklamani ko'rdingiz. O'yinga tayyormisiz?";
+        }
+
+        function startLevel() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('ok-btn').style.display = 'block';
+            document.getElementById('start-btn').style.display = 'none';
+            
+            const grid = document.getElementById('game-grid');
+            grid.innerHTML = '';
+            document.getElementById('err-num').innerText = errors;
+            
+            let selected = icons.slice(0, cardCount / 2);
+            let cards = [...selected, ...selected].sort(() => Math.random() - 0.5);
+            
+            cards.forEach(icon => {
+                const card = document.createElement('div');
+                card.className = 'card open';
+                card.innerText = icon;
+                card.dataset.icon = icon;
+                card.onclick = () => flipCard(card);
+                grid.appendChild(card);
+            });
+
+            // 12 soniya eslash vaqti
+            setTimeout(() => {
+                document.querySelectorAll('.card').forEach(c => { 
+                    c.classList.remove('open'); 
+                    c.innerText = ''; 
+                });
+            }, 12000);
+        }
+
+        function flipCard(card) {
+            if (document.getElementById('overlay').style.display === 'flex') return;
+            
+            if (flipped.length < 2 && !card.classList.contains('open') && !card.classList.contains('matched')) {
+                card.classList.add('open');
+                card.innerText = card.dataset.icon;
+                flipped.push(card);
+                if (flipped.length === 2) setTimeout(checkMatch, 500);
+            }
+        }
+
+        function checkMatch() {
+            if (flipped[0].dataset.icon === flipped[1].dataset.icon) {
+                flipped.forEach(c => c.classList.add('matched'));
+                if (document.querySelectorAll('.matched').length === cardCount) {
+                    document.getElementById('msg-text').innerText = "Ajoyib! Keyingi daraja uchun OK ni bosing.";
+                    document.getElementById('overlay').style.display = 'flex';
+                    cardCount += 2;
+                }
+            } else {
+                errors++;
+                document.getElementById('err-num').innerText = errors;
+                if (errors >= 3) {
+                    document.getElementById('msg-text').innerText = "Yutqazdingiz! Qaytadan boshlash uchun OK ni bosing.";
+                    document.getElementById('overlay').style.display = 'flex';
+                    errors = 0;
+                    cardCount = 8;
+                }
+                flipped.forEach(c => { c.classList.remove('open'); c.innerText = ''; });
+            }
+            flipped = [];
+        }
+    </script>
+</body>
+</html>
